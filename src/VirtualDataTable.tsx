@@ -135,7 +135,11 @@ function cellContent<T>(column: DataColumn<T>, item: T, index: number, keepZero 
     return keepZero ? String(raw ?? "") : String(raw || "");
 }
 
-export const NOTION_LINE_COLOR = "#d9d8d5";
+/**
+ * 노션풍 선 색(밝은 화면) — 1.24.0 에서 #d9d8d5 → #cccccc(업무함 2026-11-26 사용자 지시 "진한 쪽으로 맞춰" — 대시보드 틀(사이드바 · 머리) 선 #cccccc 와 한 색).
+ * 업무함 앱 · @ehfuse/taskbox 가 이 값을 공용 선 색으로 가져다 쓴다 — 바꾸면 표 · 업무 · 앱 선이 함께 바뀐다.
+ */
+export const NOTION_LINE_COLOR = "#cccccc";
 /** 어두운 화면의 노션풍 선 색. */
 export const NOTION_LINE_COLOR_DARK = "#3b434e";
 
@@ -239,6 +243,7 @@ function VirtualDataTableComponent<T>({
     colorMode,
     mobile,
     scrollParent,
+    headerShadow = true,
     columnResize,
     columnWidths,
     onColumnWidthsChange,
@@ -765,6 +770,30 @@ function VirtualDataTableComponent<T>({
     const virtuosoRef = useRef<any>(null); // TableVirtuoso ref
     // 줄들이 스크롤 영역보다 긴가 — 길면 맨 끝 줄이 틀 바닥에 닿으므로 그 줄의 아래선을 뺀다(아래 노션 스타일).
     const scrollerElRef = useRef<HTMLElement | null>(null);
+    // 머리 줄 그림자(1.25.0) — 스크롤 상자가 내려가 있으면 표 상자에 data-vdt-head-lifted 를 단다(React 는 다시 그리지 않는다). 그림자는 sx 가 그린다.
+    const headShadowValue =
+        headerShadow === false ? null : typeof headerShadow === "string" ? headerShadow : muiTheme.palette.mode === "dark" ? "0 3px 6px -2px rgba(0, 0, 0, 0.6)" : "0 3px 6px -2px rgba(15, 23, 42, 0.16)";
+    useEffect(() => {
+        const box = tableBoxRef.current;
+        if (!box) return;
+        const target = external ? (scrollParent as HTMLElement | null) : autoHeight ? null : scrollerElRef.current;
+        if (!headShadowValue || !target) {
+            box.removeAttribute("data-vdt-head-lifted");
+            return;
+        }
+        const update = () => {
+            // 바깥 스크롤은 페이지가 굴러 표 윗변이 스크롤 상자 윗변보다 올라가야(머리가 걸려 서야) 그림자.
+            const lifted = external ? box.getBoundingClientRect().top < target.getBoundingClientRect().top - 0.5 : target.scrollTop > 0;
+            if (lifted !== box.hasAttribute("data-vdt-head-lifted")) {
+                if (lifted) box.setAttribute("data-vdt-head-lifted", "");
+                else box.removeAttribute("data-vdt-head-lifted");
+            }
+        };
+        update();
+        target.addEventListener("scroll", update, { passive: true });
+        return () => target.removeEventListener("scroll", update);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [headShadowValue, external, scrollParent, autoHeight, tableKey, mobileList]);
     const [listOverflows, setListOverflows] = useState(false);
     const checkListOverflow = useCallback(() => {
         const el = scrollerElRef.current;
@@ -2588,6 +2617,13 @@ function VirtualDataTableComponent<T>({
                     position: "relative",
                     height: sizeAuto ? "auto" : "100%",
                     width: "100%",
+                    // 머리 줄 그림자(1.25.0) — 내려가 있을 때만. 머리 안 고정 줄(pinnedRows)이 있으면 그 맨 아래 줄 밑에.
+                    ...(headShadowValue
+                        ? {
+                              "& .MuiTableHead-root > tr > th": { transition: "box-shadow 0.15s" },
+                              "&[data-vdt-head-lifted] .MuiTableHead-root > tr:last-of-type > th, &[data-vdt-head-lifted] .MuiTableHead-root > tr:last-of-type > td": { boxShadow: headShadowValue },
+                          }
+                        : {}),
                     // 줄 끌기 손잡이(1.14.0) — 첫 칸 왼쪽 끝에 떠 있고 줄에 마우스를 올릴 때만 보인다(자리를 차지하지 않는다).
                     ...(rowDragOn
                         ? {

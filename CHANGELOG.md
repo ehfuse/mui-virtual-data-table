@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.25.0] - 2026-12-06
+
+### Added
+
+- 머리 줄 그림자(`headerShadow`, 기본 켬) — 목록을 내려 머리 줄 밑으로 줄이 지나갈 때만 머리 줄 아래에 그림자(`0 3px 6px -2px rgba(15, 23, 42, 0.16)`, 어두운 모드는 더 짙게)를 깐다. 맨 위면 없다.
+  `false` 면 끄고, 글이면 그 box-shadow 값을 쓴다. 자기 스크롤 표와 바깥 스크롤(`scrollParent`) 표 모두 — 스크롤이 없는 `autoHeight` 표와 폰 목록은 그리지 않는다.
+  스크롤마다 React 를 다시 그리지 않고 표 상자의 `data-vdt-head-lifted` 속성만 바꾼다.
+
+## [1.24.0] - 2026-11-26
+
+### Changed
+
+- 노션풍 기본 선 색 `NOTION_LINE_COLOR` 를 #d9d8d5 → #cccccc 로 — 대시보드 틀(사이드바 · 머리) 선과 같은 진하기. `lineColor` 를 준 표는 그대로다.
+
 ## 1.23.0
 
 ### Added

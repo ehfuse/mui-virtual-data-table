@@ -227,7 +227,7 @@ export interface VirtualDataTableProps<T> {
      */
     variant?: "default" | "notion";
     /**
-     * 노션풍 선 색(1.11.3) — 바깥 틀 · 머리줄 아래 · 칸 사이 선을 모두 이 색으로 칠한다. 안 주면 기본 NOTION_LINE_COLOR(밝은 화면 #d9d8d5 — 모든 선이 한 색).
+     * 노션풍 선 색(1.11.3) — 바깥 틀 · 머리줄 아래 · 칸 사이 선을 모두 이 색으로 칠한다. 안 주면 기본 NOTION_LINE_COLOR(밝은 화면 #cccccc(1.24.0, 예전 #d9d8d5) — 모든 선이 한 색).
      * 표를 놓는 화면의 다른 선(카드 테두리 등)과 맞출 때 준다. 노션풍이 아니면 쓰지 않는다.
      */
     borderColor?: string;
@@ -309,6 +309,11 @@ export interface VirtualDataTableProps<T> {
      * null 이면(아직 요소를 못 얻음) 그리지 않고 기다린다.
      */
     scrollParent?: HTMLElement | null;
+    /**
+     * 머리 줄 그림자(1.25.0) — 목록을 내려 머리 줄 밑으로 줄이 지나갈 때만 머리 줄 아래에 그림자를 깐다(맨 위면 없다).
+     * 기본 켬. false 면 끈다, 글이면 그 box-shadow 값을 쓴다. 자기 스크롤 표와 바깥 스크롤(scrollParent) 표 모두 — 스크롤이 없는 autoHeight 표와 폰 목록은 없다.
+     */
+    headerShadow?: boolean | string;
     /**
      * 머리 칸 오른쪽 경계를 끌어 열 폭을 바꾼다(1.8.0). 경계를 두 번 누르면 그 열을 처음 폭(column.width)으로 되돌린다.
      * 폰 목록(mobile)으로 그릴 때는 손잡이도 바꾼 폭도 쓰지 않는다. 끄면(기본) 종전과 같다.

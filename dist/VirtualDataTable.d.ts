@@ -25,7 +25,11 @@
  */
 import React from "react";
 import type { VirtualDataTableProps } from "./types";
-export declare const NOTION_LINE_COLOR = "#d9d8d5";
+/**
+ * 노션풍 선 색(밝은 화면) — 1.24.0 에서 #d9d8d5 → #cccccc(업무함 2026-11-26 사용자 지시 "진한 쪽으로 맞춰" — 대시보드 틀(사이드바 · 머리) 선 #cccccc 와 한 색).
+ * 업무함 앱 · @ehfuse/taskbox 가 이 값을 공용 선 색으로 가져다 쓴다 — 바꾸면 표 · 업무 · 앱 선이 함께 바뀐다.
+ */
+export declare const NOTION_LINE_COLOR = "#cccccc";
 /** 어두운 화면의 노션풍 선 색. */
 export declare const NOTION_LINE_COLOR_DARK = "#3b434e";
 /**
