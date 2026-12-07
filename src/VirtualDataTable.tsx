@@ -71,7 +71,9 @@ import type { DataColumn, SortDirection, VDTColumnWidths, VirtualDataTableProps 
 
 // OverlayScrollbar 설정을 컴포넌트 외부에 상수로 선언 (재렌더링 시 동일한 참조 유지)
 const OVERLAY_SCROLLBAR_TRACK_CONFIG = {
-    alignment: "default" as const, // 옛 값 "right" 는 1.7 타입에서 사라졌다 — 동작은 같다("outside" 가 아니면 안쪽 정렬)
+    // 막대를 트랙 오른쪽 끝에 붙인다(1.25.1, 2026-12-07 사용자 지적 "메일 목록 스크롤이 오른쪽 끝에 안 붙어 있다").
+    // "default" 는 16px 트랙 가운데라 끝에서 4px 떨어져 화면 · 사이드바 스크롤바(끝에 붙음)와 어긋났다.
+    alignment: "outside" as const,
     margin: 0,
     radius: 0,
 };
